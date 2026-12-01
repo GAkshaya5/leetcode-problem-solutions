@@ -1,0 +1,45 @@
+class Solution {
+private:
+    long long gcd(long long x, long long y) {
+        while (y != 0) {
+            long long rem = x % y;
+            x = y;
+            y = rem;
+        }
+        return x;
+    }
+
+    long long lcm(long long x, long long y) {
+        return (x / gcd(x, y)) * y;
+    }
+
+public:
+    int nthUglyNumber(int n, int a, int b, int c) {
+        long long la = a, lb = b, lc = c;
+        long long lcm_ab = lcm(la, lb);
+        long long lcm_bc = lcm(lb, lc);
+        long long lcm_ac = lcm(la, lc);
+        long long lcm_abc = lcm(lcm_ab, lc);
+
+        long long low = 1;
+        long long high = 2000000000LL;
+        long long ans = high;
+
+        while (low <= high) {
+            long long mid = low + (high - low) / 2;
+
+            long long count = (mid / la) + (mid / lb) + (mid / lc)
+                            - (mid / lcm_ab) - (mid / lcm_bc) - (mid / lcm_ac)
+                            + (mid / lcm_abc);
+
+            if (count >= n) {
+                ans = mid;
+                high = mid - 1;
+            } else {
+                low = mid + 1;
+            }
+        }
+
+        return static_cast<int>(ans);
+    }
+};
