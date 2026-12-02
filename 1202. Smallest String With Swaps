@@ -1,0 +1,50 @@
+class Solution {
+public:
+    string smallestStringWithSwaps(string s, vector<vector<int>>& pairs) {
+        int n = s.size();
+        vector<int> parent(n), rank(n, 0);
+        for (int i = 0; i < n; ++i) {
+            parent[i] = i;
+        }
+
+        auto find = [&](auto& self, int x) -> int {
+            if (parent[x] != x) {
+                parent[x] = self(self, parent[x]);
+            }
+            return parent[x];
+        };
+
+        auto unite = [&](int a, int b) {
+            int ra = find(find, a);
+            int rb = find(find, b);
+            if (ra == rb) return;
+            if (rank[ra] < rank[rb]) swap(ra, rb);
+            parent[rb] = ra;
+            if (rank[ra] == rank[rb]) ++rank[ra];
+        };
+
+        for (const auto& p : pairs) {
+            unite(p[0], p[1]);
+        }
+
+        unordered_map<int, vector<int>> indicesByRoot;
+        unordered_map<int, vector<char>> charsByRoot;
+
+        for (int i = 0; i < n; ++i) {
+            int root = find(find, i);
+            indicesByRoot[root].push_back(i);
+            charsByRoot[root].push_back(s[i]);
+        }
+
+        string ans(n, ' ');
+        for (auto& [root, idxs] : indicesByRoot) {
+            auto& chs = charsByRoot[root];
+            sort(chs.begin(), chs.end());
+            for (int i = 0; i < (int)idxs.size(); ++i) {
+                ans[idxs[i]] = chs[i];
+            }
+        }
+
+        return ans;
+    }
+};
