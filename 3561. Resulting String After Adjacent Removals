@@ -1,0 +1,20 @@
+class Solution {
+private:
+    bool isConsecutive(char x, char y) {
+        int diff = abs(x - y);
+        return diff == 1 || diff == 25;
+    }
+
+public:
+    string resultingString(string s) {
+        string st;
+        for (char c : s) {
+            if (!st.empty() && isConsecutive(st.back(), c)) {
+                st.pop_back();
+            } else {
+                st.push_back(c);
+            }
+        }
+        return st;
+    }
+};
