@@ -1,0 +1,69 @@
+class Solution {
+public:
+    vector<vector<int>> validArrangement(vector<vector<int>>& pairs) {
+        int m = pairs.size();
+        
+        // 1. Coordinate compression: map arbitrary node values to 0..n-1
+        vector<int> nodes;
+        nodes.reserve(2 * m);
+        for (const auto& p : pairs) {
+            nodes.push_back(p[0]);
+            nodes.push_back(p[1]);
+        }
+        sort(nodes.begin(), nodes.end());
+        nodes.erase(unique(nodes.begin(), nodes.end()), nodes.end());
+
+        int n = nodes.size();
+        auto getId = [&](int val) {
+            return lower_bound(nodes.begin(), nodes.end(), val) - nodes.begin();
+        };
+
+        // 2. Build flat adjacency list and net out-degree array
+        vector<vector<int>> adj(n);
+        vector<int> outMinusIn(n, 0);
+        for (const auto& p : pairs) {
+            int u = getId(p[0]);
+            int v = getId(p[1]);
+            adj[u].push_back(v);
+            outMinusIn[u]++;
+            outMinusIn[v]--;
+        }
+
+        // 3. Find Eulerian path start node (outDegree - inDegree == 1)
+        int startNode = getId(pairs[0][0]);
+        for (int i = 0; i < n; ++i) {
+            if (outMinusIn[i] == 1) {
+                startNode = i;
+                break;
+            }
+        }
+
+        // 4. Iterative Hierholzer's algorithm
+        vector<int> st = {startNode};
+        vector<int> path;
+        path.reserve(m + 1);
+
+        while (!st.empty()) {
+            int u = st.back();
+            if (!adj[u].empty()) {
+                int v = adj[u].back();
+                adj[u].pop_back();
+                st.push_back(v);
+            } else {
+                path.push_back(u);
+                st.pop_back();
+            }
+        }
+
+        reverse(path.begin(), path.end());
+
+        // 5. Reconstruct original pair values
+        vector<vector<int>> result;
+        result.reserve(m);
+        for (int i = 0; i < m; ++i) {
+            result.push_back({nodes[path[i]], nodes[path[i + 1]]});
+        }
+
+        return result;
+    }
+};
