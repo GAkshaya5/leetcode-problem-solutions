@@ -1,0 +1,66 @@
+#include <stdbool.h>
+#include <stdlib.h>
+#include <string.h>
+
+bool canMakeSubsequence(char* s, char* t) {
+    int n = (int)strlen(s);
+    int m = (int)strlen(t);
+
+    if (n > m) {
+        return false;
+    }
+
+    int p = 0;
+    for (int j = 0; j < m && p < n; j++) {
+        if (s[p] == t[j]) {
+            p++;
+        }
+    }
+    if (p == n) {
+        return true;
+    }
+
+    int* pref = (int*)malloc((size_t)n * sizeof(int));
+    int* suff = (int*)malloc((size_t)n * sizeof(int));
+
+    int t_idx = 0;
+    for (int i = 0; i < n; i++) {
+        while (t_idx < m && t[t_idx] != s[i]) {
+            t_idx++;
+        }
+        if (t_idx < m) {
+            pref[i] = t_idx;
+            t_idx++;
+        } else {
+            pref[i] = m;
+        }
+    }
+
+    t_idx = m - 1;
+    for (int i = n - 1; i >= 0; i--) {
+        while (t_idx >= 0 && t[t_idx] != s[i]) {
+            t_idx--;
+        }
+        if (t_idx >= 0) {
+            suff[i] = t_idx;
+            t_idx--;
+        } else {
+            suff[i] = -1;
+        }
+    }
+
+    bool possible = false;
+    for (int i = 0; i < n; i++) {
+        int left = (i > 0) ? pref[i - 1] : -1;
+        int right = (i + 1 < n) ? suff[i + 1] : m;
+
+        if (left != m && right != -1 && left + 1 < right) {
+            possible = true;
+            break;
+        }
+    }
+
+    free(pref);
+    free(suff);
+    return possible;
+}
