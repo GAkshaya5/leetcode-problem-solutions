@@ -1,0 +1,54 @@
+#include <stdlib.h>
+
+/**
+ * Return an array of arrays of size *returnSize.
+ * The sizes of the arrays are returned as *returnColumnSizes array.
+ * Note: Both returned array and *columnSizes array must be malloced, assume caller calls free().
+ */
+int** findFarmland(int** land, int landSize, int* landColSize, int* returnSize, int** returnColumnSizes) {
+    int m = landSize;
+    int n = landColSize[0];
+    int capacity = 16;
+    int count = 0;
+
+    int** result = (int**)malloc(capacity * sizeof(int*));
+    *returnColumnSizes = (int*)malloc(capacity * sizeof(int));
+
+    for (int r = 0; r < m; ++r) {
+        for (int c = 0; c < n; ++c) {
+            if (land[r][c] == 1 &&
+                (r == 0 || land[r - 1][c] == 0) &&
+                (c == 0 || land[r][c - 1] == 0)) {
+                int r2 = r;
+                int c2 = c;
+                while (r2 + 1 < m && land[r2 + 1][c] == 1) {
+                    ++r2;
+                }
+                while (c2 + 1 < n && land[r][c2 + 1] == 1) {
+                    ++c2;
+                }
+
+                if (count == capacity) {
+                    capacity *= 2;
+                    result = (int**)realloc(result, capacity * sizeof(int*));
+                    *returnColumnSizes = (int*)realloc(*returnColumnSizes, capacity * sizeof(int));
+                }
+
+                int* group = (int*)malloc(4 * sizeof(int));
+                group[0] = r;
+                group[1] = c;
+                group[2] = r2;
+                group[3] = c2;
+
+                result[count] = group;
+                (*returnColumnSizes)[count] = 4;
+                ++count;
+
+                c = c2;
+            }
+        }
+    }
+
+    *returnSize = count;
+    return result;
+}
