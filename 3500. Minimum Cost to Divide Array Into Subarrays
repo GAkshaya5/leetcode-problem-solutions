@@ -1,0 +1,37 @@
+#include <limits.h>
+#include <stdlib.h>
+
+long long minimumCost(int* nums, int numsSize, int* cost, int costSize, int k) {
+    int n = numsSize;
+    long long* prefNum = (long long*)calloc(n + 1, sizeof(long long));
+    long long* prefCost = (long long*)calloc(n + 1, sizeof(long long));
+    long long* dp = (long long*)calloc(n + 1, sizeof(long long));
+
+    for (int i = 0; i < n; i++) {
+        prefNum[i + 1] = prefNum[i] + nums[i];
+        prefCost[i + 1] = prefCost[i] + cost[i];
+    }
+
+    long long totalCost = prefCost[n];
+
+    for (int l = n - 1; l >= 0; l--) {
+        long long best = LLONG_MAX;
+        long long suffixCost = totalCost - prefCost[l];
+        long long kContribution = (long long)k * suffixCost;
+
+        for (int r = l; r < n; r++) {
+            long long subCost = prefCost[r + 1] - prefCost[l];
+            long long current = prefNum[r + 1] * subCost + kContribution + dp[r + 1];
+            if (current < best) {
+                best = current;
+            }
+        }
+        dp[l] = best;
+    }
+
+    long long ans = dp[0];
+    free(prefNum);
+    free(prefCost);
+    free(dp);
+    return ans;
+}
