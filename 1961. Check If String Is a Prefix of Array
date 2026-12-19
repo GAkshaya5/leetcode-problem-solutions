@@ -1,0 +1,20 @@
+bool isPrefixString(char* s, char** words, int wordsSize) {
+    int sLen = strlen(s);
+    int pos = 0;
+
+    for (int i = 0; i < wordsSize; i++) {
+        int wLen = strlen(words[i]);
+        if (pos + wLen > sLen) {
+            return false;
+        }
+        if (strncmp(s + pos, words[i], wLen) != 0) {
+            return false;
+        }
+        pos += wLen;
+        if (pos == sLen) {
+            return true;
+        }
+    }
+
+    return false;
+}
