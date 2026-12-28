@@ -1,0 +1,37 @@
+int minLights(int* lights, int lightsSize) {
+    int* diff = (int*)calloc(lightsSize + 1, sizeof(int));
+
+    for (int i = 0; i < lightsSize; i++) {
+        if (lights[i] > 0) {
+            int l = i - lights[i];
+            int r = i + lights[i];
+            if (l < 0) l = 0;
+            if (r >= lightsSize) r = lightsSize - 1;
+            diff[l] += 1;
+            diff[r + 1] -= 1;
+        }
+    }
+
+    int count = 0;
+    int current = 0;
+    int* lit = (int*)malloc(lightsSize * sizeof(int));
+
+    for (int i = 0; i < lightsSize; i++) {
+        current += diff[i];
+        lit[i] = current > 0 ? 1 : 0;
+    }
+
+    int i = 0;
+    while (i < lightsSize) {
+        if (lit[i] == 0) {
+            count++;
+            i += 3;
+        } else {
+            i++;
+        }
+    }
+
+    free(diff);
+    free(lit);
+    return count;
+}
