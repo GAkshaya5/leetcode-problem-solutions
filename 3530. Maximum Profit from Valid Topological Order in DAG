@@ -1,0 +1,42 @@
+#include <limits.h>
+#include <stdlib.h>
+
+int maxProfit(int n, int** edges, int edgesSize, int* edgesColSize, int* score, int scoreSize) {
+    (void)edgesColSize;
+    (void)scoreSize;
+
+    int* prereq = (int*)calloc((size_t)n, sizeof(int));
+    for (int i = 0; i < edgesSize; i++) {
+        int u = edges[i][0];
+        int v = edges[i][1];
+        prereq[v] |= (1 << u);
+    }
+
+    int totalMasks = 1 << n;
+    long long* dp = (long long*)malloc((size_t)totalMasks * sizeof(long long));
+    for (int m = 0; m < totalMasks; m++) {
+        dp[m] = LLONG_MIN;
+    }
+    dp[0] = 0;
+
+    for (int mask = 0; mask < totalMasks; mask++) {
+        if (dp[mask] == LLONG_MIN) {
+            continue;
+        }
+        int pos = __builtin_popcount((unsigned int)mask) + 1;
+        for (int i = 0; i < n; i++) {
+            if ((mask & (1 << i)) == 0 && (prereq[i] & mask) == prereq[i]) {
+                int nextMask = mask | (1 << i);
+                long long candidate = dp[mask] + (long long)score[i] * pos;
+                if (candidate > dp[nextMask]) {
+                    dp[nextMask] = candidate;
+                }
+            }
+        }
+    }
+
+    long long ans = dp[totalMasks - 1];
+    free(prereq);
+    free(dp);
+    return (int)ans;
+}
